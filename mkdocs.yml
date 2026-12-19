@@ -1,0 +1,49 @@
+# 고객 공유용 문서 사이트(MkDocs Material). 로컬 빌드: uv run --with mkdocs-material mkdocs build --strict
+site_name: TGW → Cloud WAN 단계적 마이그레이션 검증
+site_description: 서울 TGW 환경을 서비스 중단 없이 AWS Cloud WAN으로 옮기는 계획과 랩 검증 결과
+site_url: https://conft2k.github.io/tgw-cloudwan-migration/
+docs_dir: docs
+site_dir: site
+use_directory_urls: true
+
+theme:
+  name: material
+  language: ko
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+    - content.tabs.link
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+
+nav:
+  - 개요: index.md
+  - 마이그레이션 계획: migration-plan.md
+  - 검증 결과: results.md
+  - 구성도: diagrams/README.md
+
+# 저장소 안에만 두는 내부 문서는 사이트에 넣지 않는다
+exclude_docs: |
+  agents/
+  research/
+  results/
+  lab-design.md
+  diagrams/src/
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.escapeall
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
