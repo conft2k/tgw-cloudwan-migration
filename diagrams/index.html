@@ -1,0 +1,842 @@
+
+<!doctype html>
+<html lang="ko" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="서울 TGW 환경을 서비스 중단 없이 AWS Cloud WAN으로 옮기는 계획과 랩 검증 결과">
+      
+      
+      
+        <link rel="canonical" href="https://conft2k.github.io/tgw-cloudwan-migration/diagrams/">
+      
+      
+        <link rel="prev" href="../results/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>구성도 - TGW → Cloud WAN 단계적 마이그레이션 검증</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          콘텐츠로 이동
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="상단/헤더">
+    <a href=".." title="TGW → Cloud WAN 단계적 마이그레이션 검증" class="md-header__button md-logo" aria-label="TGW → Cloud WAN 단계적 마이그레이션 검증" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            TGW → Cloud WAN 단계적 마이그레이션 검증
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              구성도
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="검색" placeholder="검색" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="검색">
+        
+        <button type="reset" class="md-search__icon md-icon" title="지우기" aria-label="지우기" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            검색 초기화
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="네비게이션" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="TGW → Cloud WAN 단계적 마이그레이션 검증" class="md-nav__button md-logo" aria-label="TGW → Cloud WAN 단계적 마이그레이션 검증" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    TGW → Cloud WAN 단계적 마이그레이션 검증
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    개요
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration-plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    마이그레이션 계획
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    검증 결과
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    구성도
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    구성도
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="목차">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      목차
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        목표 구성
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="목표 구성">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#inspection-vpc-egress-vpc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        분리안(권장): Inspection VPC와 Egress VPC를 나눈다
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inspection-vpc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        통합안: Inspection VPC가 인터넷 출구까지 맡는다
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계별 구성(서울)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="단계별 구성(서울)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 00: 현재 환경
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-cloud-wan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 10: Cloud WAN 기본 골격
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 20: 오레곤 구성(목표 구성과 같다)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-vpcinspectionegress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 25: 서울 공유 VPC(Inspection·Egress) 준비
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#30-tgw-cloud-wan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 30: 서울 TGW를 Cloud WAN에 연결
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-egress-vpc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 35: 서울 인터넷 출구를 Egress VPC로 전환
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#40-vpc-dev2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 40: 서울 VPC를 하나씩 옮기기(dev2를 옮긴 상태)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#50-tgw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 50: 기존 TGW 정리
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="목차">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      목차
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        목표 구성
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="목표 구성">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#inspection-vpc-egress-vpc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        분리안(권장): Inspection VPC와 Egress VPC를 나눈다
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inspection-vpc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        통합안: Inspection VPC가 인터넷 출구까지 맡는다
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계별 구성(서울)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="단계별 구성(서울)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 00: 현재 환경
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-cloud-wan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 10: Cloud WAN 기본 골격
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 20: 오레곤 구성(목표 구성과 같다)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-vpcinspectionegress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 25: 서울 공유 VPC(Inspection·Egress) 준비
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#30-tgw-cloud-wan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 30: 서울 TGW를 Cloud WAN에 연결
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-egress-vpc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 35: 서울 인터넷 출구를 Egress VPC로 전환
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#40-vpc-dev2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 40: 서울 VPC를 하나씩 옮기기(dev2를 옮긴 상태)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#50-tgw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        단계 50: 기존 TGW 정리
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="_1">구성도<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>마이그레이션 단계마다 서울 구성이 어떻게 바뀌는지 그렸다. 그림 번호는 <a href="../migration-plan/">마이그레이션 계획</a>의 단계 번호와 같다. 오레곤은 단계 20에서 만든 뒤 바뀌지 않으므로 한 장이다.</p>
+<div class="admonition note">
+<p class="admonition-title">그림 읽는 법</p>
+<ul>
+<li><strong>새로 만들거나 경로가 바뀐 것</strong>은 "(신규)", <strong>지우는 것</strong>은 "(삭제)"를 붙이고 점선으로 그렸다.</li>
+<li><strong>선</strong>은 주요 데이터 경로다. workload 서브넷에서 나가는 화살표는 그 서브넷 라우트 테이블의 <code>0.0.0.0/0</code> 대상이다. 나머지 경로는 그림 아래 표에 적었다.</li>
+<li><strong>AZ와 서브넷</strong>은 방화벽(ANFW) 엔드포인트가 있는 VPC에만 그렸다. 트래픽이 어느 AZ의 방화벽을 지나는지가 중요한 VPC이기 때문이다. 방화벽이 없는 workload VPC는 VPC 상자 하나로 줄였다.</li>
+<li><strong>IGW</strong>는 VPC 경계에 있다. Regional NAT GW는 서브넷 없이 VPC에 하나다.</li>
+<li>AZ는 서울 ap-northeast-2a·2c, 오레곤 us-west-2a·2b다.</li>
+</ul>
+</div>
+<h2 id="_2">목표 구성<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<h3 id="inspection-vpc-egress-vpc">분리안(권장): Inspection VPC와 Egress VPC를 나눈다<a class="headerlink" href="#inspection-vpc-egress-vpc" title="Permanent link">&para;</a></h3>
+<p><img alt="분리안 목표 구성: 서울" src="separated-seoul.png" /></p>
+<p>DEV ↔ PROD는 Inspection VPC에서, 인터넷은 Egress VPC에서 검사한다. Egress VPC는 Regional NAT GW 하나를 쓴다.</p>
+<div class="admonition note">
+<p class="admonition-title">Egress VPC가 Regional NAT를 쓸 수 있는 이유</p>
+<p>Regional NAT는 라우트 테이블이 VPC에 하나라서, 응답이 들어온 AZ와 다른 AZ의 방화벽으로 돌아갈 수 있다. 방화벽은 갈 때와 올 때가 같아야 흐름을 정상으로 처리한다. 그래서 두 가지를 함께 쓴다.</p>
+<ol>
+<li>Egress 어태치먼트의 appliance mode를 끈다. 흐름이 출발지와 같은 AZ의 방화벽으로 들어온다.</li>
+<li>Regional NAT 라우트 테이블에 workload 서브넷별 반환 경로(<code>10.1X.11.0/24 → AZ a</code>, <code>10.1X.12.0/24 → AZ c</code> 방화벽)를 넣는다.</li>
+</ol>
+<p>workload 서브넷을 늘리면 반환 경로도 함께 늘려야 한다.</p>
+</div>
+<h3 id="inspection-vpc">통합안: Inspection VPC가 인터넷 출구까지 맡는다<a class="headerlink" href="#inspection-vpc" title="Permanent link">&para;</a></h3>
+<p><img alt="통합안 목표 구성: 서울" src="integrated-seoul.png" /></p>
+<p>DEV ↔ PROD(<code>send-via</code>)와 인터넷(<code>send-to</code>)이 모두 Inspection VPC를 지난다. Egress VPC는 쓰지 않는다.</p>
+<div class="admonition note">
+<p class="admonition-title">통합안은 AZ별(zonal) NAT GW를 쓴다</p>
+<p>Inspection 어태치먼트는 DEV ↔ PROD 흐름의 대칭을 위해 appliance mode를 켜야 한다. 그러면 흐름이 출발지와 다른 AZ로 들어올 수 있어 Regional NAT의 반환 경로로는 대칭을 보장할 수 없다. AZ마다 NAT GW를 두면 응답이 들어온 AZ의 방화벽으로 그대로 돌아간다.</p>
+</div>
+<h2 id="_3">단계별 구성(서울)<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<h3 id="00">단계 00: 현재 환경<a class="headerlink" href="#00" title="Permanent link">&para;</a></h3>
+<p><img alt="단계 00: 서울 현재 환경" src="stage00.png" /></p>
+<h3 id="10-cloud-wan">단계 10: Cloud WAN 기본 골격<a class="headerlink" href="#10-cloud-wan" title="Permanent link">&para;</a></h3>
+<p><img alt="단계 10: Cloud WAN 기본 골격" src="stage10.png" /></p>
+<h3 id="20">단계 20: 오레곤 구성(목표 구성과 같다)<a class="headerlink" href="#20" title="Permanent link">&para;</a></h3>
+<p><img alt="단계 20: 오레곤 구성" src="oregon.png" /></p>
+<h3 id="25-vpcinspectionegress">단계 25: 서울 공유 VPC(Inspection·Egress) 준비<a class="headerlink" href="#25-vpcinspectionegress" title="Permanent link">&para;</a></h3>
+<p><img alt="단계 25: 서울 공유 VPC 준비" src="stage25.png" /></p>
+<h3 id="30-tgw-cloud-wan">단계 30: 서울 TGW를 Cloud WAN에 연결<a class="headerlink" href="#30-tgw-cloud-wan" title="Permanent link">&para;</a></h3>
+<p><img alt="단계 30: 서울 TGW를 Cloud WAN에 연결" src="stage30.png" /></p>
+<p>단계 32는 정책만 바꾸므로 구성이 30과 같다.</p>
+<h3 id="35-egress-vpc">단계 35: 서울 인터넷 출구를 Egress VPC로 전환<a class="headerlink" href="#35-egress-vpc" title="Permanent link">&para;</a></h3>
+<p><img alt="단계 35: 서울 인터넷 출구를 Egress VPC로 전환" src="stage35.png" /></p>
+<p>번호는 dev2 AZ a에서 인터넷으로 나가는 경로 순서다.</p>
+<h3 id="40-vpc-dev2">단계 40: 서울 VPC를 하나씩 옮기기(dev2를 옮긴 상태)<a class="headerlink" href="#40-vpc-dev2" title="Permanent link">&para;</a></h3>
+<p><img alt="단계 40: dev2를 옮긴 상태" src="stage40.png" /></p>
+<h3 id="50-tgw">단계 50: 기존 TGW 정리<a class="headerlink" href="#50-tgw" title="Permanent link">&para;</a></h3>
+<p><img alt="단계 50: 기존 TGW 정리" src="stage50.png" /></p>
+<p>단계 60은 정책만 바꾸므로 구성이 50과 같다. 분리안으로 정하면 단계 50에서 Inspection VPC의 NAT GW와 IGW도 지운다.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  맨위로
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="하단/푸터" >
+        
+          
+          <a href="../results/" class="md-footer__link md-footer__link--prev" aria-label="이전: 검증 결과">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                이전
+              </span>
+              <div class="md-ellipsis">
+                검증 결과
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.highlight", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
