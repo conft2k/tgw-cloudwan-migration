@@ -622,6 +622,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#appendix-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        부록 C. 확인 항목별 결과
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#appendix-d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        부록 D. Cloud WAN 할당량
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -964,6 +986,28 @@
     <span class="md-ellipsis">
       
         부록 B. 회차별 차이
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#appendix-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        부록 C. 확인 항목별 결과
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#appendix-d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        부록 D. Cloud WAN 할당량
       
     </span>
   </a>
@@ -1816,6 +1860,207 @@
 </tbody>
 </table>
 <p>네 번 모두 시험이 끝난 뒤 역순으로 정리했다(약 35~41분). 두 리전에 VPC, NAT, 방화벽, EC2, TGW, 코어 네트워크가 남지 않았음을 확인했다.</p>
+<h2 id="appendix-c">부록 C. 확인 항목별 결과<a class="headerlink" href="#appendix-c" title="Permanent link">&para;</a></h2>
+<p>계획 문서 부록 A의 확인 항목 16개를 어느 단계에서 어떤 시험으로 확인했는지 정리했다. "기록 없음"은 시험 결과가 문서에 남아 있지 않다는 뜻이다. 결론의 근거로 쓰지 않는다.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>확인 사항</th>
+<th>단계</th>
+<th>시험</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>TGW에 남은 VPC에 send-via·send-to가 적용되는지, 0/0 우선순위</td>
+<td>30, 32</td>
+<td>I1~I3와 방화벽 로그, K1, 정적 블랙홀</td>
+<td><strong>확인.</strong> 서울 insp에서 검사되고 0/0이 TGW로 전파된다. TGW 정적 경로가 이긴다</td>
+</tr>
+<tr>
+<td>2</td>
+<td>같은 TGW 라우트 테이블 안 통신이 코어 네트워크를 거치지 않는지</td>
+<td>30</td>
+<td>E1, E2와 insp 로그, TGW 경로 종류</td>
+<td><strong>간접 확인.</strong> insp 로그 0건, VPC 전파 경로 유지. 합격 기준인 TGW Flow Logs는 켜지 않았다</td>
+</tr>
+<tr>
+<td>3</td>
+<td>통합안의 라우팅과 반환 경로</td>
+<td>20, 32, 60</td>
+<td><code>integrated-*</code> 매트릭스</td>
+<td><strong>조건부 확인.</strong> insp에 zonal NAT를 쓸 때 통과한다(5.6)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>같은 VPC의 두 번째 Cloud WAN 어태치먼트</td>
+<td>20</td>
+<td>두 번째 cwatt 생성</td>
+<td><strong>기록 없음.</strong> 할당량은 VPC당 5개다(부록 D)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>한 리전 검사 장애 때 single-hop과 dual-hop의 동작</td>
+<td>32, 60</td>
+<td>방화벽 고장 모사, 어태치먼트 삭제, 정책 우회</td>
+<td><strong>확인.</strong> 2절의 32와 60</td>
+</tr>
+<tr>
+<td>6</td>
+<td>TGW 피어링 하나에 라우트 테이블 어태치먼트 여러 개</td>
+<td>30(선택)</td>
+<td>두 번째 라우트 테이블 어태치먼트 생성</td>
+<td><strong>기록 없음</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td>VPC 하나를 옮길 때 끊김과 롤백 시간</td>
+<td>35, 40</td>
+<td>RB-35, RB-40</td>
+<td><strong>일부 확인.</strong> 라우트 되돌림은 적용 10~12초이고, 35에서는 전환마다 1초 간격 프로브 실패가 0~2회였다. 어태치먼트 삭제는 130초 걸렸다. B 집합은 1차에서 삭제 직후 N3 한 번 말고 실패가 없었다. 명령 시작부터 프로브 정상까지의 시간은 따로 재지 않았다</td>
+</tr>
+<tr>
+<td>8</td>
+<td>오레곤 ANFW 지원과 가격</td>
+<td>20</td>
+<td>실제 생성, Price List API</td>
+<td><strong>확인.</strong> 두 리전 모두 $0.395/시간, $0.065/GB. 단계별 비용은 <a href="../migration-plan/">계획 3.5절</a></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Cloud WAN 할당량</td>
+<td>배포 불필요</td>
+<td>Service Quotas, 공식 문서</td>
+<td><strong>확인.</strong> 부록 D. NFG 수 할당량은 두 곳 모두에 없다</td>
+</tr>
+<tr>
+<td>10</td>
+<td>정책 버전</td>
+<td>10</td>
+<td><code>base</code>를 2026.10으로 적용</td>
+<td><strong>확인.</strong> 2026.10이 LIVE가 되었다</td>
+</tr>
+<tr>
+<td>11</td>
+<td>두 TGW의 ASN이 같을 때 상대 환경 경로가 버려지는지</td>
+<td>30 변형</td>
+<td>같은 ASN으로 배포</td>
+<td><strong>시험 안 함.</strong> 랩은 65111과 65112를 썼다. 고객 TGW의 ASN이 같으면 전환 전에 먼저 시험한다</td>
+</tr>
+<tr>
+<td>12</td>
+<td>정책 변경 적용 시간</td>
+<td>10, 20, 32, 60</td>
+<td>정책 변경 68회</td>
+<td><strong>확인.</strong> 177~569초, 계획은 10분(5.4)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>검사 방화벽이 바뀔 때 기존 연결 유지</td>
+<td>32, 40, 60</td>
+<td><code>/stream</code> 프로브</td>
+<td><strong>일부 확인.</strong> 60에서 <code>single-usw2</code>를 <code>dual</code>로 바꿀 때 리전 간 장기 연결(X1s)이 끊겼다(1차). 다시 붙는 데 걸리는 시간은 신뢰할 만한 측정값이 없다. 인터넷 쪽 장기 연결은 프로브가 없어 재지 않았다. 정책 변경 때 기존 연결이 끊긴다고 보고 공지한다</td>
+</tr>
+<tr>
+<td>14</td>
+<td>로컬 egress 어태치먼트가 없을 때 다른 리전으로 넘어가는지</td>
+<td>32(선택)</td>
+<td>서울 egress cwatt 제거 뒤 K1</td>
+<td><strong>기록 없음</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td>TGW 어태치먼트와 cwatt가 같은 서브넷을 함께 쓰는지</td>
+<td>40-a</td>
+<td>생성과 B 집합 프로브</td>
+<td><strong>확인.</strong> 함께 생성되고 B 집합 실패는 0이었다</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Regional NAT와 AZ별 ANFW의 반환 대칭</td>
+<td>25, 35</td>
+<td>https 반복, 방화벽 로그</td>
+<td><strong>서울은 처음 구성이 불합격, D15로 해결</strong>(5.1). 오레곤은 시험 EC2가 AZ a에만 있어 AZ b 출발 흐름을 확인하지 않았다</td>
+</tr>
+</tbody>
+</table>
+<p>남은 시험은 4, 6, 11, 14번 전체와 2(TGW Flow Logs), 7(프로브 기준 롤백 시간), 13(장기 연결), 16(오레곤 AZ b)의 빠진 부분이다. 랩을 다시 배포할 때 한다.</p>
+<h2 id="appendix-d">부록 D. Cloud WAN 할당량<a class="headerlink" href="#appendix-d" title="Permanent link">&para;</a></h2>
+<p>2026-12-23에 Service Quotas(<code>networkmanager</code>, us-east-1)에서 조회한 기본값 중 이 구성과 관련 있는 것이다.</p>
+<table>
+<thead>
+<tr>
+<th>할당량</th>
+<th>기본값</th>
+<th>증가 요청</th>
+<th>랩 최대 사용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>계정당 글로벌 네트워크</td>
+<td>5</td>
+<td>가능</td>
+<td>1</td>
+</tr>
+<tr>
+<td>글로벌 네트워크당 코어 네트워크</td>
+<td>1</td>
+<td>불가</td>
+<td>1</td>
+</tr>
+<tr>
+<td>코어 네트워크당 리전별 엣지</td>
+<td>1</td>
+<td>불가</td>
+<td>1</td>
+</tr>
+<tr>
+<td>코어 네트워크당 세그먼트</td>
+<td>40</td>
+<td>불가(문서는 SA나 TAM에 문의)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>코어 네트워크당 어태치먼트</td>
+<td>5,000</td>
+<td>가능</td>
+<td>14</td>
+</tr>
+<tr>
+<td>VPC당 코어 네트워크 어태치먼트</td>
+<td>5</td>
+<td>불가</td>
+<td>1</td>
+</tr>
+<tr>
+<td>코어 네트워크당 피어링</td>
+<td>50</td>
+<td>가능</td>
+<td>2</td>
+</tr>
+<tr>
+<td>코어 네트워크 정책 크기</td>
+<td>1,024KB</td>
+<td>불가</td>
+<td>-</td>
+</tr>
+<tr>
+<td>코어 네트워크당 정책 버전</td>
+<td>10,000</td>
+<td>가능</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>랩 최대 사용은 단계 40이 끝났을 때다. 어태치먼트 14개는 VPC 12개와 TGW 라우트 테이블 2개다.</li>
+<li>전체 세그먼트를 합친 경로 수 한도는 10,000개다(<a href="https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-quotas.html">공식 문서</a>). Service Quotas에는 나오지 않는다. 고객 환경은 VPC와 경로가 많으므로 먼저 확인한다.</li>
+<li>네트워크 기능 그룹(NFG) 수에 대한 할당량은 Service Quotas와 공식 문서의 할당량 표에서 찾지 못했다. 랩은 2개로 문제가 없었다. 할당량과 별개로 NFG마다 리전당 어태치먼트를 1개만 둘 수 있다(계획의 단계 20).</li>
+</ul>
 
 
 

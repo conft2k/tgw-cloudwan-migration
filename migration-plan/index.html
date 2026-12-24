@@ -535,6 +535,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 단계별 시간당 비용
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1065,6 +1076,17 @@
     <span class="md-ellipsis">
       
         3.4 작업 시간 계획
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 단계별 시간당 비용
       
     </span>
   </a>
@@ -1963,6 +1985,162 @@ send-to는 <code>{ "action": "send-to", "segment": "prod", "via": { "network-fun
 </tbody>
 </table>
 <p>50 정리는 트래픽 0 게이트 때문에 별도 작업일(약 45분)로 잡는다. 항목별 실측값은 <a href="../results/">검증 결과</a>에 있다.</p>
+<h3 id="35">3.5 단계별 시간당 비용<a class="headerlink" href="#35" title="Permanent link">&para;</a></h3>
+<p>랩 구성을 켜 둔 동안 드는 고정비다. 단가는 2026-12-23에 Price List API로 조회한 온디맨드 요금(USD)이다. 데이터 처리와 전송, 로그 요금은 트래픽에 따라 달라 넣지 않았다.</p>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>바뀌는 과금 리소스</th>
+<th>증감($/시간)</th>
+<th>누적($/시간)</th>
+<th>NAT 할인 적용 누적</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00</td>
+<td>TGW VPC 어태치먼트 4, ANFW 엔드포인트 8, NAT 8, 공인 IP 8, EC2 5(EBS 40GB)</td>
+<td>+3.98</td>
+<td>3.98</td>
+<td>3.51</td>
+</tr>
+<tr>
+<td>10</td>
+<td>코어 네트워크 엣지 2</td>
+<td>+1.00</td>
+<td>4.98</td>
+<td>4.51</td>
+</tr>
+<tr>
+<td>20</td>
+<td>오레곤 cwatt 6, ANFW 엔드포인트 4, zonal NAT 2, Regional NAT 1(AZ 2개분), 공인 IP 4, EC2 4(EBS 32GB)</td>
+<td>+2.19</td>
+<td>7.17</td>
+<td>6.61</td>
+</tr>
+<tr>
+<td>25</td>
+<td>서울 cwatt 2, ANFW 엔드포인트 4, zonal NAT 2, Regional NAT 1(AZ 2개분), 공인 IP 4</td>
+<td>+2.02</td>
+<td>9.19</td>
+<td>8.51</td>
+</tr>
+<tr>
+<td>30</td>
+<td>피어링 2(Cloud WAN 쪽과 TGW 쪽에 각각 과금)</td>
+<td>+0.32</td>
+<td>9.51</td>
+<td>8.83</td>
+</tr>
+<tr>
+<td>32, 35</td>
+<td>없음</td>
+<td>0</td>
+<td>9.51</td>
+<td>8.83</td>
+</tr>
+<tr>
+<td>40</td>
+<td>서울 cwatt 4(TGW 어태치먼트는 50까지 함께 둔다)</td>
+<td>+0.36</td>
+<td>9.87</td>
+<td>9.19</td>
+</tr>
+<tr>
+<td>50</td>
+<td>00의 TGW 어태치먼트·ANFW·NAT·공인 IP와 30의 피어링 제거</td>
+<td>-4.27</td>
+<td>5.60</td>
+<td>5.39</td>
+</tr>
+<tr>
+<td>60</td>
+<td>없음</td>
+<td>0</td>
+<td>5.60</td>
+<td>5.39</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>NAT 할인.</strong> 공인 zonal NAT를 ANFW와 같은 경로에 두면 엔드포인트 시간과 1:1로 NAT 시간 요금과 데이터 처리 요금이 면제된다. Regional NAT는 대상이 아니다. 그래서 00의 NAT 8개와 insp의 zonal NAT만 면제되는 것으로 계산했다. 실제 청구서로 확인하지는 않았다.</li>
+<li><strong>Regional NAT.</strong> 걸쳐 있는 AZ마다 NAT 한 대 요금이 나온다. 2개 AZ에 걸치고 AZ마다 공인 IP가 1개라고 보고 계산했다.</li>
+<li><strong>50의 insp NAT.</strong> 분리안에서 insp VPC의 NAT까지 지우는 선택 작업은 넣지 않았다.</li>
+</ul>
+<details class="note">
+<summary>계산에 쓴 단가</summary>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>서울</th>
+<th>오레곤</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ANFW 엔드포인트</td>
+<td>$0.395/시간</td>
+<td>$0.395/시간</td>
+</tr>
+<tr>
+<td>ANFW 데이터 처리</td>
+<td>$0.065/GB</td>
+<td>$0.065/GB</td>
+</tr>
+<tr>
+<td>NAT Gateway(zonal, Regional은 AZ마다)</td>
+<td>$0.059/시간, $0.059/GB</td>
+<td>$0.045/시간, $0.045/GB</td>
+</tr>
+<tr>
+<td>TGW 어태치먼트(VPC, 피어링)</td>
+<td>$0.07/시간</td>
+<td>$0.05/시간</td>
+</tr>
+<tr>
+<td>TGW 데이터 처리</td>
+<td>$0.02/GB</td>
+<td>$0.02/GB</td>
+</tr>
+<tr>
+<td>코어 네트워크 엣지</td>
+<td>$0.50/시간</td>
+<td>$0.50/시간</td>
+</tr>
+<tr>
+<td>Cloud WAN 어태치먼트, TGW 피어링</td>
+<td>$0.09/시간</td>
+<td>$0.065/시간</td>
+</tr>
+<tr>
+<td>Cloud WAN 데이터 처리(VPC가 보낸 양)</td>
+<td>$0.02/GB</td>
+<td>$0.02/GB</td>
+</tr>
+<tr>
+<td>공인 IPv4</td>
+<td>$0.005/시간</td>
+<td>$0.005/시간</td>
+</tr>
+<tr>
+<td>t4g.nano(Linux)</td>
+<td>$0.0052/시간</td>
+<td>$0.0042/시간</td>
+</tr>
+<tr>
+<td>EBS gp3(한 달을 730시간으로 계산)</td>
+<td>$0.0912/GB-월</td>
+<td>$0.08/GB-월</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>TGW 라우트 테이블 어태치먼트에는 추가 요금이 없다. 엣지와 TGW 사이 피어링으로 오가는 트래픽에는 Cloud WAN 데이터 처리 요금이 없다.</li>
+<li>근거: <a href="https://aws.amazon.com/cloud-wan/pricing/">Cloud WAN 요금</a>, <a href="https://aws.amazon.com/network-firewall/pricing/">Network Firewall 요금</a>, <a href="https://aws.amazon.com/vpc/pricing/">VPC 요금</a></li>
+</ul>
+</details>
 <h2 id="4-inspectionegress">4. Inspection·Egress 통합 검토<a class="headerlink" href="#4-inspectionegress" title="Permanent link">&para;</a></h2>
 <h3 id="41">4.1 두 안<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
 <table>
@@ -2204,7 +2382,7 @@ send-to는 <code>{ "action": "send-to", "segment": "prod", "via": { "network-fun
 </tr>
 </tbody>
 </table>
-<p>서울 가격, Cloud WAN 데이터 처리가 몇 번 과금되는지, NAT 가격은 아직 확인하지 않았다(확인 항목 8).</p>
+<p>서울 ANFW 단가는 오레곤과 같다($0.395/시간, $0.065/GB). 단계별 비용과 단가는 3.5절에 있다. 검사를 위해 insp VPC를 거쳐 다시 보낸 트래픽에 Cloud WAN 데이터 처리가 몇 번 과금되는지는 실제 청구로 확인하지 않았다.</p>
 <h3 id="44">4.4 권장안<a class="headerlink" href="#44" title="Permanent link">&para;</a></h3>
 <p><strong>분리 + single-hop, override <code>us-west-2</code>(<code>single-usw2</code>)를 권장한다.</strong> 근거는 다섯 가지다.</p>
 <ol>
@@ -2388,7 +2566,7 @@ send-to는 <code>{ "action": "send-to", "segment": "prod", "via": { "network-fun
 </tr>
 </tbody>
 </table>
-<p>단계별로 다시 확인하는 행은 다음과 같다(O = 확인).</p>
+<p>단계별로 다시 확인하는 행은 다음과 같다(O = 확인). 저장소의 <code>scripts/lab/lab.py matrix &lt;단계&gt;</code>가 이 표를 바탕으로 행과 기대값을 고른다. 20에는 N4b·N5b, 35부터는 N6·N7, 40부터는 K1을 더한다(<a href="../results/#appendix-a">행 설명</a>). 실패한 행에는 관련 VPC·TGW·세그먼트 라우트를 함께 보여 준다. 20에서 <code>base</code> 정책일 때는 <code>20-base</code>를 쓴다.</p>
 <table>
 <thead>
 <tr>
@@ -2861,7 +3039,7 @@ send-to는 <code>{ "action": "send-to", "segment": "prod", "via": { "network-fun
 </table>
 <h2 id="_3">부록<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <h3 id="a">A. 확인 항목 목록<a class="headerlink" href="#a" title="Permanent link">&para;</a></h3>
-<p>사전 조사에서 "랩에서 직접 확인할 사항"으로 남긴 항목(1~10)과 이 계획을 쓰며 새로 찾은 항목(11~16)이다.</p>
+<p>사전 조사에서 "랩에서 직접 확인할 사항"으로 남긴 항목(1~10)과 이 계획을 쓰며 새로 찾은 항목(11~16)이다. 항목별 결과는 <a href="../results/#appendix-c">검증 결과 부록 C</a>에 있다.</p>
 <details class="note">
 <summary>확인 항목: 사전 조사에서 남긴 것</summary>
 <table>
@@ -2935,7 +3113,7 @@ send-to는 <code>{ "action": "send-to", "segment": "prod", "via": { "network-fun
 <td>9</td>
 <td>문서에 없는 NFG 할당량</td>
 <td>10</td>
-<td><code>aws service-quotas list-aws-default-service-quotas --service-code networkmanager --region us-west-2</code></td>
+<td><code>aws service-quotas list-aws-default-service-quotas --service-code networkmanager --region us-east-1</code>(us-west-2에서는 이 서비스가 조회되지 않는다)</td>
 <td>networkmanager 기본 할당량 목록을 기록하고, 이 랩 구성(NFG 2개)이 한도 안에 있다</td>
 </tr>
 <tr>

@@ -704,11 +704,12 @@
 <div class="admonition note">
 <p class="admonition-title">그림 읽는 법</p>
 <ul>
-<li><strong>새로 만들거나 경로가 바뀐 것</strong>은 "(신규)", <strong>지우는 것</strong>은 "(삭제)"를 붙이고 점선으로 그렸다.</li>
-<li><strong>선</strong>은 주요 데이터 경로다. workload 서브넷에서 나가는 화살표는 그 서브넷 라우트 테이블의 <code>0.0.0.0/0</code> 대상이다. 나머지 경로는 그림 아래 표에 적었다.</li>
+<li><strong>번호</strong>는 대표 흐름의 순서다. 각 구간을 결정하는 라우트와 정책은 그림의 범례에 적었다. 번호가 없는 선은 같은 흐름의 이어지는 구간이거나 나머지 연결이다.</li>
+<li><strong>점선</strong>은 이 단계에서 새로 만들거나 지우는 것, 또는 남아 있지만 쓰지 않는 경로다. 어느 쪽인지는 노드의 "신규", "삭제"와 범례에 적었다.</li>
+<li><strong>Core network</strong> 상자 안에 엣지, 세그먼트(prod, dev), 네트워크 기능 그룹(NFG: inspection, egress)을 따로 그렸다. VPC에서 나온 선이 닿는 세그먼트나 NFG가 그 어태치먼트의 소속이다. 통합안 그림에는 쓰지 않는 NFG egress와 Egress VPC를 그리지 않았다.</li>
 <li><strong>AZ와 서브넷</strong>은 방화벽(ANFW) 엔드포인트가 있는 VPC에만 그렸다. 트래픽이 어느 AZ의 방화벽을 지나는지가 중요한 VPC이기 때문이다. 방화벽이 없는 workload VPC는 VPC 상자 하나로 줄였다.</li>
 <li><strong>IGW</strong>는 VPC 경계에 있다. Regional NAT GW는 서브넷 없이 VPC에 하나다.</li>
-<li>AZ는 서울 ap-northeast-2a·2c, 오레곤 us-west-2a·2b다.</li>
+<li>상자 제목은 영어다. AZ는 서울 ap-northeast-2a·2c, 오레곤 us-west-2a·2b다.</li>
 </ul>
 </div>
 <h2 id="_2">목표 구성<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
