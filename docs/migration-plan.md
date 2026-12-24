@@ -410,6 +410,44 @@ VPC 하나씩 dev2 → dev1 → prod2 → prod1 순으로 하위 단계 a\~e를 
 
 50 정리는 트래픽 0 게이트 때문에 별도 작업일(약 45분)로 잡는다. 항목별 실측값은 [검증 결과](results.md)에 있다.
 
+### 3.5 단계별 시간당 비용
+
+랩 구성을 켜 둔 동안 드는 고정비다. 단가는 2026-12-23에 Price List API로 조회한 온디맨드 요금(USD)이다. 데이터 처리와 전송, 로그 요금은 트래픽에 따라 달라 넣지 않았다.
+
+| 단계 | 바뀌는 과금 리소스 | 증감($/시간) | 누적($/시간) | NAT 할인 적용 누적 |
+|---|---|---|---|---|
+| 00 | TGW VPC 어태치먼트 4, ANFW 엔드포인트 8, NAT 8, 공인 IP 8, EC2 5(EBS 40GB) | +3.98 | 3.98 | 3.51 |
+| 10 | 코어 네트워크 엣지 2 | +1.00 | 4.98 | 4.51 |
+| 20 | 오레곤 cwatt 6, ANFW 엔드포인트 4, zonal NAT 2, Regional NAT 1(AZ 2개분), 공인 IP 4, EC2 4(EBS 32GB) | +2.19 | 7.17 | 6.61 |
+| 25 | 서울 cwatt 2, ANFW 엔드포인트 4, zonal NAT 2, Regional NAT 1(AZ 2개분), 공인 IP 4 | +2.02 | 9.19 | 8.51 |
+| 30 | 피어링 2(Cloud WAN 쪽과 TGW 쪽에 각각 과금) | +0.32 | 9.51 | 8.83 |
+| 32, 35 | 없음 | 0 | 9.51 | 8.83 |
+| 40 | 서울 cwatt 4(TGW 어태치먼트는 50까지 함께 둔다) | +0.36 | 9.87 | 9.19 |
+| 50 | 00의 TGW 어태치먼트·ANFW·NAT·공인 IP와 30의 피어링 제거 | -4.27 | 5.60 | 5.39 |
+| 60 | 없음 | 0 | 5.60 | 5.39 |
+
+- **NAT 할인.** 공인 zonal NAT를 ANFW와 같은 경로에 두면 엔드포인트 시간과 1:1로 NAT 시간 요금과 데이터 처리 요금이 면제된다. Regional NAT는 대상이 아니다. 그래서 00의 NAT 8개와 insp의 zonal NAT만 면제되는 것으로 계산했다. 실제 청구서로 확인하지는 않았다.
+- **Regional NAT.** 걸쳐 있는 AZ마다 NAT 한 대 요금이 나온다. 2개 AZ에 걸치고 AZ마다 공인 IP가 1개라고 보고 계산했다.
+- **50의 insp NAT.** 분리안에서 insp VPC의 NAT까지 지우는 선택 작업은 넣지 않았다.
+
+??? note "계산에 쓴 단가"
+    | 항목 | 서울 | 오레곤 |
+    |---|---|---|
+    | ANFW 엔드포인트 | $0.395/시간 | $0.395/시간 |
+    | ANFW 데이터 처리 | $0.065/GB | $0.065/GB |
+    | NAT Gateway(zonal, Regional은 AZ마다) | $0.059/시간, $0.059/GB | $0.045/시간, $0.045/GB |
+    | TGW 어태치먼트(VPC, 피어링) | $0.07/시간 | $0.05/시간 |
+    | TGW 데이터 처리 | $0.02/GB | $0.02/GB |
+    | 코어 네트워크 엣지 | $0.50/시간 | $0.50/시간 |
+    | Cloud WAN 어태치먼트, TGW 피어링 | $0.09/시간 | $0.065/시간 |
+    | Cloud WAN 데이터 처리(VPC가 보낸 양) | $0.02/GB | $0.02/GB |
+    | 공인 IPv4 | $0.005/시간 | $0.005/시간 |
+    | t4g.nano(Linux) | $0.0052/시간 | $0.0042/시간 |
+    | EBS gp3(한 달을 730시간으로 계산) | $0.0912/GB-월 | $0.08/GB-월 |
+
+    - TGW 라우트 테이블 어태치먼트에는 추가 요금이 없다. 엣지와 TGW 사이 피어링으로 오가는 트래픽에는 Cloud WAN 데이터 처리 요금이 없다.
+    - 근거: [Cloud WAN 요금](https://aws.amazon.com/cloud-wan/pricing/), [Network Firewall 요금](https://aws.amazon.com/network-firewall/pricing/), [VPC 요금](https://aws.amazon.com/vpc/pricing/)
+
 ## 4. Inspection·Egress 통합 검토
 
 ### 4.1 두 안
@@ -529,7 +567,7 @@ insp VPC를 처음부터 통합안도 받을 수 있게 만든다. 그러면 어
 | 이후 선택지 | - | NFG만 dual-hop으로 바꿀 수 있음 | dual-hop으로 가려면 VPC를 다시 나눠야 함(NFG 제약) |
 | 근거 수준 | 공식 문서 패턴 | 공식 문서 | 공식 문서에 직접 나오지 않음(2차 자료) |
 
-서울 가격, Cloud WAN 데이터 처리가 몇 번 과금되는지, NAT 가격은 아직 확인하지 않았다(확인 항목 8).
+서울 ANFW 단가는 오레곤과 같다($0.395/시간, $0.065/GB). 단계별 비용과 단가는 3.5절에 있다. 검사를 위해 insp VPC를 거쳐 다시 보낸 트래픽에 Cloud WAN 데이터 처리가 몇 번 과금되는지는 실제 청구로 확인하지 않았다.
 
 ### 4.4 권장안
 
@@ -580,7 +618,7 @@ insp VPC를 처음부터 통합안도 받을 수 있게 만든다. 그러면 어
 | X4 | apne2-prod2 `10.12.11.10` → usw2-dev2 `10.24.11.10` | :80 | 차단 | 같음 |
 | K1 | apne2-dev2 카나리 `10.14.12.10` → checkip | HTTPS | 32-2: 허용 | dev TGW → 피어링 → `apne2-egress-fw`(통합: insp) |
 
-단계별로 다시 확인하는 행은 다음과 같다(O = 확인).
+단계별로 다시 확인하는 행은 다음과 같다(O = 확인). 저장소의 `scripts/lab/lab.py matrix <단계>`가 이 표를 바탕으로 행과 기대값을 고른다. 20에는 N4b·N5b, 35부터는 N6·N7, 40부터는 K1을 더한다([행 설명](results.md#appendix-a)). 실패한 행에는 관련 VPC·TGW·세그먼트 라우트를 함께 보여 준다. 20에서 `base` 정책일 때는 `20-base`를 쓴다.
 
 | ID | 00 | 10 | 20 | 25 | 30 | 32 | 35 | 40 | 50 | 60 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -697,7 +735,7 @@ fields @timestamp, firewall_name, availability_zone, event.src_ip, event.dest_ip
 
 ### A. 확인 항목 목록
 
-사전 조사에서 "랩에서 직접 확인할 사항"으로 남긴 항목(1\~10)과 이 계획을 쓰며 새로 찾은 항목(11\~16)이다.
+사전 조사에서 "랩에서 직접 확인할 사항"으로 남긴 항목(1\~10)과 이 계획을 쓰며 새로 찾은 항목(11\~16)이다. 항목별 결과는 [검증 결과 부록 C](results.md#appendix-c)에 있다.
 
 ??? note "확인 항목: 사전 조사에서 남긴 것"
     | # | 확인 사항 | 단계 | 시험 | 합격 기준 |
@@ -710,7 +748,7 @@ fields @timestamp, firewall_name, availability_zone, event.src_ip, event.dest_ip
     | 6 | TGW 피어링 하나에 rt 어태치먼트 여러 개 | 30(선택) | 빈 `prod-tgwrt2`로 두 번째 rt 어태치먼트 생성 | 두 번째 rt 어태치먼트 생성 성공 또는 거부 메시지를 기록한다 |
     | 7 | VPC 하나를 옮길 때 끊김과 롤백 시간 | 40(dev2), 35 | RB-40, RB-35 | 5.5절 기준(하위 단계마다 연속 실패 3초 이하, 롤백 1분 이하)을 dev2에서 만족 |
     | 8 | 오레곤 ANFW 지원과 가격 | 00 전, 20 | `aws ssm get-parameters-by-path --path /aws/service/global-infrastructure/regions/us-west-2/services/network-firewall`, Price List API. 실제 생성 성공 여부 | 오레곤에 ANFW가 실제로 생성되고, 두 리전의 시간·GB 요금을 기록한다 |
-    | 9 | 문서에 없는 NFG 할당량 | 10 | `aws service-quotas list-aws-default-service-quotas --service-code networkmanager --region us-west-2` | networkmanager 기본 할당량 목록을 기록하고, 이 랩 구성(NFG 2개)이 한도 안에 있다 |
+    | 9 | 문서에 없는 NFG 할당량 | 10 | `aws service-quotas list-aws-default-service-quotas --service-code networkmanager --region us-east-1`(us-west-2에서는 이 서비스가 조회되지 않는다) | networkmanager 기본 할당량 목록을 기록하고, 이 랩 구성(NFG 2개)이 한도 안에 있다 |
     | 10 | 정책 버전 | 10 | `base`를 2026.10으로 적용하고 LIVE 버전 확인(결정 D1) | LIVE 정책 버전이 2026.10이다(실패하면 2025.11로 적용되고 그 이유를 기록) |
 
 ??? note "확인 항목: 이 계획에서 추가한 것"
